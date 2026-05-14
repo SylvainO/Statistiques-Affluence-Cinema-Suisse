@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cinéma en Suisse — Affluence et origines 2022–2025</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:      #ebebeb;
+  --surface: #ffffff;
+  --border:  #e2e2e2;
+  --text:    #1a1a1a;
+  --muted:   #666666;
+  --dim:     #999999;
+  --accent:  #C8102E;
+  --ch:      #C8102E;
+  --eu:      #003FA0;
+  --us:      #5D87B0;
+  --ot:      #B8B8B8;
+  --kpi-bg:  #f8f8f8;
+}
+
+body {
+  background: var(--bg);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 32px 16px 48px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  width: 900px;
+  padding: 30px 36px 26px;
+  box-shadow: 0 4px 28px rgba(0,0,0,0.09);
+}
+
+/* ── Header ────────────────────────────────────────────────────────────── */
+.header {
+  margin-bottom: 22px;
+  padding-left: 14px;
+  border-left: 4px solid var(--accent);
+}
+.eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+.header h1 {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.25;
+  margin-bottom: 5px;
+  letter-spacing: -0.02em;
+}
+.header .subtitle {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* ── KPI strip ─────────────────────────────────────────────────────────── */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.kpi-card {
+  padding: 13px 14px 11px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  background: var(--kpi-bg);
+}
+.kpi-card.us { border-left-color: var(--us); }
+.kpi-card.eu { border-left-color: var(--eu); }
+.kpi-card.ch { border-left-color: var(--ch); }
+.kpi-flag  { font-size: 24px; line-height: 1; margin-bottom: 6px; }
+.kpi-delta { font-size: 28px; font-weight: 800; line-height: 1; margin-bottom: 4px; letter-spacing: -0.03em; }
+.kpi-card.us .kpi-delta { color: var(--us); }
+.kpi-card.eu .kpi-delta { color: var(--eu); }
+.kpi-card.ch .kpi-delta { color: var(--ch); }
+.kpi-desc  { font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+/* ── Section header ─────────────────────────────────────────────────────── */
+.section-header {
+  margin-bottom: 10px;
+}
+.section-title {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  padding-left: 10px;
+  border-left: 3px solid var(--border);
+}
+
+/* ── Custom legend ──────────────────────────────────────────────────────── */
+.legend {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 0 0 10px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--text);
+  font-weight: 500;
+}
+.legend-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* ── Viz1 chart ─────────────────────────────────────────────────────────── */
+.chart-wrap { position: relative; height: 285px; }
+
+/* ── Divider ────────────────────────────────────────────────────────────── */
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 20px 0 18px;
+}
+
+/* ── Viz2 grid ──────────────────────────────────────────────────────────── */
+.viz2-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.mini-card {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 13px 14px 10px;
+}
+.mini-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.mini-kpi {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+  line-height: 1.1;
+}
+.mini-kpi span {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--dim);
+  letter-spacing: 0;
+}
+.mini-kpi .trend {
+  font-size: 11px;
+  font-weight: 700;
+  margin-left: 4px;
+}
+.trend.down { color: #b94040; }
+.trend.up   { color: #2a7a4a; }
+.mini-chart-wrap { position: relative; height: 80px; }
+
+/* ── Source footer ──────────────────────────────────────────────────────── */
+.source {
+  margin-top: 16px;
+  padding: 8px 12px;
+  background: var(--kpi-bg);
+  border-radius: 4px;
+  border-left: 3px solid var(--border);
+  font-size: 10.5px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.source a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.source a:hover { text-decoration: underline; }
+.source-line { display: block; }
+</style>
+</head>
+<body>
+
+<div class="card">
+
+  <!-- HEADER ──────────────────────────────────────────────────────────── -->
+  <div class="header">
+    <div class="eyebrow">Statistique du film et du cinéma · Office fédéral de la statistique (OFS)</div>
+    <h1>Les films américains perdent du terrain dans les salles suisses</h1>
+    <p class="subtitle">
+      Évolution de la part des entrées par zone géographique d'origine et dynamique du cinéma en Suisse, 2022–2025
+    </p>
+  </div>
+
+  <!-- KPI STRIP ───────────────────────────────────────────────────────── -->
+  <div class="kpi-strip">
+    <div class="kpi-card us">
+      <div class="kpi-flag">🇺🇸</div>
+      <div class="kpi-delta">− 12,5 pts</div>
+      <div class="kpi-desc">Part de marché américaine<br>68,5&thinsp;% (2022) → 56,0&thinsp;% (2025)</div>
+    </div>
+    <div class="kpi-card eu">
+      <div class="kpi-flag">🇪🇺</div>
+      <div class="kpi-delta">+ 6,9 pts</div>
+      <div class="kpi-desc">Part de marché européenne<br>23,4&thinsp;% (2022) → 30,3&thinsp;% (2025)</div>
+    </div>
+    <div class="kpi-card ch">
+      <div class="kpi-flag">🇨🇭</div>
+      <div class="kpi-delta">+ 4,0 pts</div>
+      <div class="kpi-desc">Part de marché suisse<br>5,1&thinsp;% (2022) → 9,1&thinsp;% (2025)</div>
+    </div>
+  </div>
+
+  <!-- VIZ1 — stacked bar, annual ──────────────────────────────────────── -->
+  <div class="section-header">
+    <div class="section-title">Répartition des entrées par zone géographique d'origine · 2022–2025</div>
+  </div>
+
+  <div class="legend">
+    <span class="legend-item"><span class="legend-swatch" style="background:var(--us)"></span>🇺🇸 États-Unis</span>
+    <span class="legend-item"><span class="legend-swatch" style="background:var(--eu)"></span>🇪🇺 Europe</span>
+    <span class="legend-item"><span class="legend-swatch" style="background:var(--ch)"></span>🇨🇭 Suisse</span>
+    <span class="legend-item"><span class="legend-swatch" style="background:var(--ot)"></span>🌍 Autres</span>
+  </div>
+
+  <div class="chart-wrap"><canvas id="chart-viz1"></canvas></div>
+
+  <!-- DIVIDER ─────────────────────────────────────────────────────────── -->
+  <hr class="divider">
+
+  <!-- VIZ2 ────────────────────────────────────────────────────────────── -->
+  <div class="section-header">
+    <div class="section-title">Indicateurs d'activité · 2022–2025</div>
+  </div>
+
+  <div class="viz2-grid">
+    <div class="mini-card">
+      <div class="mini-label">Entrées totales</div>
+      <div class="mini-kpi" id="kv-adm">—</div>
+      <div class="mini-chart-wrap"><canvas id="cv-adm"></canvas></div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-label">Entrées par projection</div>
+      <div class="mini-kpi" id="kv-rat">—</div>
+      <div class="mini-chart-wrap"><canvas id="cv-rat"></canvas></div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-label">Cinémas actifs <span style="font-weight:400;font-size:9px;text-transform:none;letter-spacing:0">(1er déc. de chaque année)</span></div>
+      <div class="mini-kpi" id="kv-cin">—</div>
+      <div class="mini-chart-wrap"><canvas id="cv-cin"></canvas></div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-label">Salles actives <span style="font-weight:400;font-size:9px;text-transform:none;letter-spacing:0">(1er déc. de chaque année)</span></div>
+      <div class="mini-kpi" id="kv-scr">—</div>
+      <div class="mini-chart-wrap"><canvas id="cv-scr"></canvas></div>
+    </div>
+  </div>
+
+  <!-- SOURCE ──────────────────────────────────────────────────────────── -->
+  <div class="source">
+    <span class="source-line"><strong>Producteur :</strong> Office fédéral de la statistique (OFS/BFS)</span>
+    <span class="source-line"><strong>Source :</strong>
+      <a href="https://opendata.swiss/fr/dataset/kinostatistik-ergebnisse-nach-kinowochen" target="_blank" rel="noopener">
+        Statistique du cinéma — Résultats par semaine cinématographique
+      </a>
+      (Open Data Suisse) · Périmètre : tous les films, 2022–2025
+    </span>
+  </div>
+
+</div><!-- /.card -->
+
+<script>
+// ── Data ───────────────────────────────────────────────────────────────────
+const VIZ1B = {"labels":["2022","2023","2024","2025"],"us":[68.5,67.9,61.1,56.0],"eu":[23.4,22.9,26.1,30.3],"ch":[5.1,6.3,8.9,9.1],"ot":[3.0,2.9,3.9,4.6]};
+const VIZ2  = {"labels":["2022","2023","2024","2025"],"adm":[8.71,10.5,10.26,9.47],"cin":[239,235,239,238],"scr":[590,578,581,589],"ratio":[15.7,19.8,18.4,16.5]};
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+const fmtFR = (n, dec=1) => n.toFixed(dec).replace('.', ',');
+const pct   = v => fmtFR(v) + ' %';
+
+// ── Chart.js defaults ──────────────────────────────────────────────────────
+Chart.defaults.font.family = "system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif";
+Chart.defaults.font.size   = 11;
+
+const TT = {
+  backgroundColor: '#fff',
+  borderColor: '#e2e2e2',
+  borderWidth: 1,
+  titleColor: '#1a1a1a',
+  bodyColor: '#444',
+  padding: 10,
+  cornerRadius: 4,
+  titleFont: { weight: '700', size: 12 },
+  bodyFont:  { size: 11 },
+};
+
+// ── VIZ1 — stacked bar, annual ─────────────────────────────────────────────
+new Chart(document.getElementById('chart-viz1'), {
+  type: 'bar',
+  data: {
+    labels: VIZ1B.labels,
+    datasets: [
+      { label: 'États-Unis', data: VIZ1B.us, backgroundColor: '#5D87B0', borderWidth: 0, barPercentage: 0.9, categoryPercentage: 0.9 },
+      { label: 'Europe',     data: VIZ1B.eu, backgroundColor: '#003FA0', borderWidth: 0, barPercentage: 0.9, categoryPercentage: 0.9 },
+      { label: 'Autres',     data: VIZ1B.ot, backgroundColor: '#B8B8B8', borderWidth: 0, barPercentage: 0.9, categoryPercentage: 0.9 },
+      { label: 'Suisse',     data: VIZ1B.ch, backgroundColor: '#C8102E', borderWidth: 0, barPercentage: 0.9, categoryPercentage: 0.9, borderRadius: { topLeft: 3, topRight: 3 } },
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        ...TT,
+        mode: 'index',
+        intersect: false,
+        callbacks: {
+          title(items) { return `Année ${items[0].label}`; },
+          label(item)  { return `  ${item.dataset.label} : ${pct(item.raw)}`; },
+        },
+      },
+    },
+    scales: {
+      x: {
+        stacked: true,
+        grid:   { display: false },
+        border: { display: false },
+        ticks:  { color: '#555', font: { size: 14, weight: '700' } },
+      },
+      y: {
+        stacked: true,
+        min: 0, max: 100,
+        grid:   { color: 'rgba(0,0,0,0.04)' },
+        border: { display: false },
+        ticks:  { color: '#bbb', callback: v => v + ' %' },
+      }
+    }
+  }
+});
+
+// ── Mini line chart builder ────────────────────────────────────────────────
+function miniLine(canvasId, data, color) {
+  new Chart(document.getElementById(canvasId), {
+    type: 'line',
+    data: {
+      labels: VIZ2.labels,
+      datasets: [{
+        data,
+        borderColor: color,
+        backgroundColor: color + '22',
+        fill: true,
+        borderWidth: 2,
+        pointRadius: 3.5,
+        pointBackgroundColor: color,
+        pointBorderColor: '#fff',
+        pointBorderWidth: 1.5,
+        tension: 0.35,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend:  { display: false },
+        tooltip: { display: false },
+      },
+      scales: {
+        x: {
+          grid:   { display: false },
+          border: { display: false },
+          ticks:  { color: '#555', font: { size: 10 } },
+        },
+        y: {
+          display: false,
+          min: Math.min(...data) * 0.97,
+        }
+      }
+    }
+  });
+}
+
+// ── Trend helper ───────────────────────────────────────────────────────────
+function trendHTML(data) {
+  const delta = (data[data.length - 1] - data[0]) / data[0] * 100;
+  const up = delta >= 0;
+  return `<span class="trend ${up ? 'up' : 'down'}">${up ? '▲' : '▼'} ${Math.abs(delta).toFixed(0)}&thinsp;% vs. 2022</span>`;
+}
+
+// ── KPI labels (2025 value) ────────────────────────────────────────────────
+document.getElementById('kv-adm').innerHTML =
+  `${fmtFR(VIZ2.adm[3], 2)} <span>M entrées</span>${trendHTML(VIZ2.adm)}`;
+document.getElementById('kv-cin').innerHTML =
+  `${Math.round(VIZ2.cin[3])} <span>cinémas</span>${trendHTML(VIZ2.cin)}`;
+document.getElementById('kv-scr').innerHTML =
+  `${Math.round(VIZ2.scr[3])} <span>salles</span>${trendHTML(VIZ2.scr)}`;
+document.getElementById('kv-rat').innerHTML =
+  `${fmtFR(VIZ2.ratio[3], 1)} <span>entr./proj.</span>${trendHTML(VIZ2.ratio)}`;
+
+miniLine('cv-adm',   VIZ2.adm,   '#114b8a');
+miniLine('cv-cin',   VIZ2.cin,   '#1a6e3c');
+miniLine('cv-scr',   VIZ2.scr,   '#5b4fcf');
+miniLine('cv-rat',   VIZ2.ratio, '#c97a1a');
+</script>
+</body>
+</html>
