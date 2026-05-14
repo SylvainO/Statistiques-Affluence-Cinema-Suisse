@@ -7,6 +7,14 @@ Visualisation de l'évolution de la fréquentation cinématographique en Suisse 
 **Office fédéral de la statistique (OFS/BFS)** — [Statistique du cinéma — Résultats par semaine cinématographique](https://opendata.swiss/fr/dataset/kinostatistik-ergebnisse-nach-kinowochen)  
 Open Data Suisse · Données hebdomadaires, périmètre : tous les films, toutes origines
 
+## Mise à jour des données
+
+```bash
+python3 update_data.py
+```
+
+Télécharge la dernière version du CSV depuis l'API Open Data Suisse et l'enregistre dans `data/`.
+
 ## Technos
 
 - HTML / CSS / JavaScript

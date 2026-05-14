@@ -1,6 +1,6 @@
 # Fichiers à exclure du dépôt
 data-model.md
-ts-x-16.02.01-P4.csv
+/ts-x-16.02.01-P4.csv
 ts-x-16.02.01-P4-APPENDIX.ods
 .claude/
 memory/
